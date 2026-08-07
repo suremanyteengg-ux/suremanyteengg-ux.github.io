@@ -1,0 +1,374 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ghost</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Cormorant:ital,wght@0,300;0,400;1,300&family=Space+Mono:wght@400;700&family=Work+Sans:wght@300;400;500&display=swap');
+
+  :root{
+    --void: #0a0a0c;
+    --void-2: #101014;
+    --mist: #e8e6e3;
+    --mist-dim: #8a8a92;
+    --spectral: #b9c4ff;
+    --spectral-dim: #5a628f;
+    --line: rgba(232,230,227,0.10);
+  }
+
+  *{margin:0;padding:0;box-sizing:border-box;}
+
+  html{scroll-behavior:smooth;}
+
+  body{
+    background:var(--void);
+    color:var(--mist);
+    font-family:'Work Sans', sans-serif;
+    font-weight:300;
+    overflow-x:hidden;
+    min-height:100vh;
+  }
+
+  canvas#fog{
+    position:fixed;
+    top:0; left:0;
+    width:100%; height:100%;
+    z-index:0;
+    opacity:0.5;
+    pointer-events:none;
+  }
+
+  .wrap{
+    position:relative;
+    z-index:1;
+    max-width:720px;
+    margin:0 auto;
+    padding:0 28px;
+  }
+
+  /* HERO */
+  .hero{
+    min-height:100vh;
+    display:flex;
+    flex-direction:column;
+    justify-content:center;
+    align-items:flex-start;
+  }
+
+  .eyebrow{
+    font-family:'Space Mono', monospace;
+    font-size:11px;
+    letter-spacing:0.25em;
+    text-transform:uppercase;
+    color:var(--spectral-dim);
+    margin-bottom:28px;
+  }
+
+  .eyebrow::before{
+    content:"";
+    display:inline-block;
+    width:6px;
+    height:6px;
+    border-radius:50%;
+    background:var(--spectral);
+    margin-right:10px;
+    box-shadow:0 0 8px var(--spectral);
+    animation:pulse 3s ease-in-out infinite;
+    vertical-align:middle;
+  }
+
+  @keyframes pulse{
+    0%,100%{opacity:0.4; box-shadow:0 0 4px var(--spectral);}
+    50%{opacity:1; box-shadow:0 0 14px var(--spectral);}
+  }
+
+  h1{
+    font-family:'Cormorant', serif;
+    font-weight:300;
+    font-style:italic;
+    font-size:clamp(64px, 14vw, 128px);
+    line-height:0.95;
+    letter-spacing:0.01em;
+    color:var(--mist);
+    animation:flicker 8s ease-in-out infinite;
+  }
+
+  @keyframes flicker{
+    0%,93%,100%{opacity:1; filter:blur(0);}
+    94%{opacity:0.55; filter:blur(0.5px);}
+    95%{opacity:0.95;}
+    96%{opacity:0.3; filter:blur(1px);}
+    97%{opacity:1; filter:blur(0);}
+  }
+
+  .bio{
+    margin-top:24px;
+    max-width:440px;
+    font-size:17px;
+    line-height:1.7;
+    color:var(--mist-dim);
+    font-weight:300;
+  }
+
+  .bio em{
+    color:var(--spectral);
+    font-style:normal;
+    border-bottom:1px solid var(--spectral-dim);
+  }
+
+  .scroll-cue{
+    margin-top:64px;
+    font-family:'Space Mono', monospace;
+    font-size:11px;
+    letter-spacing:0.15em;
+    color:var(--mist-dim);
+    opacity:0.5;
+    display:flex;
+    align-items:center;
+    gap:10px;
+  }
+
+  .scroll-cue .line{
+    width:32px;
+    height:1px;
+    background:var(--mist-dim);
+    animation:extend 2.4s ease-in-out infinite;
+    transform-origin:left;
+  }
+
+  @keyframes extend{
+    0%,100%{transform:scaleX(1);}
+    50%{transform:scaleX(1.6);}
+  }
+
+  /* SECTION HEADER */
+  section{
+    padding:120px 0 80px;
+    border-top:1px solid var(--line);
+  }
+
+  .section-head{
+    display:flex;
+    align-items:baseline;
+    justify-content:space-between;
+    margin-bottom:56px;
+  }
+
+  .section-head h2{
+    font-family:'Cormorant', serif;
+    font-style:italic;
+    font-weight:300;
+    font-size:38px;
+    color:var(--mist);
+  }
+
+  .section-head .count{
+    font-family:'Space Mono', monospace;
+    font-size:11px;
+    letter-spacing:0.15em;
+    color:var(--mist-dim);
+    text-transform:uppercase;
+  }
+
+  /* PROJECTS AS "SIGHTINGS LOG" */
+  .sighting{
+    position:relative;
+    padding:32px 0;
+    border-bottom:1px solid var(--line);
+    display:grid;
+    grid-template-columns:72px 1fr;
+    gap:24px;
+    transition:padding-left 0.4s ease;
+  }
+
+  .sighting:hover{
+    padding-left:8px;
+  }
+
+  .sighting:last-child{
+    border-bottom:none;
+  }
+
+  .sighting .stamp{
+    font-family:'Space Mono', monospace;
+    font-size:11px;
+    color:var(--spectral-dim);
+    letter-spacing:0.05em;
+    padding-top:4px;
+  }
+
+  .sighting .title{
+    font-family:'Work Sans', sans-serif;
+    font-weight:500;
+    font-size:20px;
+    color:var(--mist);
+    margin-bottom:8px;
+    display:flex;
+    align-items:center;
+    gap:10px;
+  }
+
+  .sighting .status{
+    font-family:'Space Mono', monospace;
+    font-size:9px;
+    letter-spacing:0.1em;
+    text-transform:uppercase;
+    color:var(--spectral);
+    border:1px solid var(--spectral-dim);
+    border-radius:20px;
+    padding:3px 9px;
+  }
+
+  .sighting p{
+    font-size:15px;
+    line-height:1.65;
+    color:var(--mist-dim);
+    max-width:480px;
+  }
+
+  .placeholder-note{
+    margin-top:8px;
+    font-size:13px;
+    color:var(--spectral-dim);
+    font-style:italic;
+  }
+
+  /* FOOTER */
+  footer{
+    padding:60px 0 48px;
+    border-top:1px solid var(--line);
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    font-family:'Space Mono', monospace;
+    font-size:11px;
+    letter-spacing:0.1em;
+    color:var(--mist-dim);
+  }
+
+  footer a{
+    color:var(--mist-dim);
+    text-decoration:none;
+    border-bottom:1px solid transparent;
+    transition:color 0.3s, border-color 0.3s;
+  }
+
+  footer a:hover{
+    color:var(--spectral);
+    border-color:var(--spectral-dim);
+  }
+
+  @media (max-width:600px){
+    .sighting{grid-template-columns:1fr;}
+    .sighting .stamp{padding-top:0;}
+    footer{flex-direction:column; gap:12px; align-items:flex-start;}
+  }
+
+  @media (prefers-reduced-motion: reduce){
+    h1{animation:none;}
+    .scroll-cue .line{animation:none;}
+    .eyebrow::before{animation:none;}
+  }
+
+  a:focus-visible, button:focus-visible{
+    outline:1px solid var(--spectral);
+    outline-offset:4px;
+  }
+</style>
+</head>
+<body>
+
+<canvas id="fog"></canvas>
+
+<div class="wrap">
+
+  <section class="hero" style="border-top:none;">
+    <div class="eyebrow">currently manifesting</div>
+    <h1>Ghost</h1>
+    <p class="bio">Here to explore new projects. <em>No fixed form yet</em> — just following whatever's interesting.</p>
+    <div class="scroll-cue"><span class="line"></span> scroll for sightings</div>
+  </section>
+
+  <section id="projects">
+    <div class="section-head">
+      <h2>Sightings</h2>
+      <span class="count">Log · 001</span>
+    </div>
+
+    <div class="sighting">
+      <div class="stamp">001</div>
+      <div>
+        <div class="title">First project <span class="status">forming</span></div>
+        <p>Nothing pinned down yet — this is where your first project will appear once it takes shape.</p>
+        <div class="placeholder-note">↳ tell me what you're building and I'll fill this in</div>
+      </div>
+    </div>
+
+    <div class="sighting">
+      <div class="stamp">002</div>
+      <div>
+        <div class="title">Next sighting <span class="status">pending</span></div>
+        <p>More entries will show up here as new projects appear. The log grows as you do.</p>
+      </div>
+    </div>
+
+  </section>
+
+  <footer>
+    <span>© <span id="year"></span> Ghost</span>
+    <span>seen, not found</span>
+  </footer>
+
+</div>
+
+<script>
+document.getElementById('year').textContent = new Date().getFullYear();
+
+// Ambient fog canvas — slow drifting soft blobs, very low-key
+const canvas = document.getElementById('fog');
+const ctx = canvas.getContext('2d');
+let w, h;
+function resize(){
+  w = canvas.width = window.innerWidth;
+  h = canvas.height = window.innerHeight;
+}
+resize();
+window.addEventListener('resize', resize);
+
+const blobs = Array.from({length:5}).map((_,i)=>({
+  x: Math.random()*w,
+  y: Math.random()*h,
+  r: 180 + Math.random()*220,
+  dx: (Math.random()-0.5)*0.12,
+  dy: (Math.random()-0.5)*0.12,
+  hue: i % 2 === 0 ? 'rgba(185,196,255,' : 'rgba(232,230,227,'
+}));
+
+function draw(){
+  ctx.clearRect(0,0,w,h);
+  ctx.globalCompositeOperation = 'lighter';
+  blobs.forEach(b=>{
+    b.x += b.dx;
+    b.y += b.dy;
+    if(b.x < -b.r) b.x = w + b.r;
+    if(b.x > w + b.r) b.x = -b.r;
+    if(b.y < -b.r) b.y = h + b.r;
+    if(b.y > h + b.r) b.y = -b.r;
+
+    const grad = ctx.createRadialGradient(b.x,b.y,0,b.x,b.y,b.r);
+    grad.addColorStop(0, b.hue + '0.05)');
+    grad.addColorStop(1, b.hue + '0)');
+    ctx.fillStyle = grad;
+    ctx.beginPath();
+    ctx.arc(b.x,b.y,b.r,0,Math.PI*2);
+    ctx.fill();
+  });
+  requestAnimationFrame(draw);
+}
+const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+if(!prefersReduced) draw();
+</script>
+
+</body>
+</html>
